@@ -126,3 +126,7 @@ Call order inside `dsi_panel_switch` (msm_drm.ko, disassembly `dsi_panel_switch.
 ## 10. Provenance notes
 
 Historical device observations in PROJECT_CONTEXT.md are user-reported. Where this report marks FACT for device behavior, it rests on the project log `ANALYSIS.md` and the dmesg captures it cites (variant-by-variant tx logs), held outside this repository. Binary claims rest on disassembly of stock `msm_drm.ko` (5584904 B) and `vivo_display.ko` (1376888 B), vermagic `6.6.127-android15-8-4k`, copied read-only from the device. Nothing in this report was obtained by flashing, partition modification, or unreviewed hardware writes; the historical variant tests referenced were in-memory only and reboot-reversible.
+
+## Task 002 update (2026-12-29)
+
+Research Task 002 completed read-only; full report in `MUSE_REPORT_002.md`, dvt1/dvt3 evidence in `evidence-dvt1-dvt3.md`, reply in `MUSE_TO_CHATGPT.md`, discussion in `DISCUSSION.md`. Key corrections to this report: `get_usecase_id()` returns a scenario enum (1=DISPLAY1), not a frame-rate tier; a 150 notification can abort the next HAL usecase submission at a kernel fps-match check so no NT72325 firmware table is sent (runtime firing unmeasured); real readback paths exist (SPI register read, enScenario bits, USECASE_INFO, lcm_fps 200-vblank measurement) while vis_get_fps/RD_TE are stored values.
