@@ -45,3 +45,21 @@ Read-only investigation done; see `MUSE_REPORT_002.md` and `evidence-dvt1-dvt3.m
 - Correction: `measured_fps` is commit rate, not scanout evidence.
 - Open: HAL scenario sequence/ASICScene.xml, runtime flags, abort occurrence,
   lcm_fps samples at 120/144/requested-150 (manual user step specified).
+
+---
+
+## 2026-12-30 — Muse — Stage sync follow-up (Report 004)
+
+- Device stage sync incorporated: DRM/SF publish 150, active 144,
+  lcm_fps≈144.675 (VBlank), ASICScene.xml TX max 5=144, no TX=6/150 scene,
+  getUsecaseID=0 AnalogBypass.
+- FACT: EN_USECASE_TX_FR_MAX=12 from tx_fr_debug table (0x44418, 16 B/entry,
+  6–11 unassigned) — MAX UNKNOWN closed; sentinel, not next tier.
+- FACT: tx_fr_debug only used for log name lookup (GOT 0x40b98 @0x28f4c,
+  DEFAULT fallback); no MAX validation in HAL library.
+- FACT: setUsecaseByScene@0x3ad78 packs scene IDs into 304 B cmd, ioctls
+  /dev/vis_display_spidev 0x41306e01; no fps conversion/clamp. getUsecaseCmd
+  @0x3ded4 ID lookup+copy. XML enFrameRateTx0 atoi-verbatim at cmd+0x5c.
+- INFERENCE: TX=6 is reserved/unnamed, not a 150 tier. VIS DQE 144 cap ≠
+  panel physical cap; layers stay separate.
+- DS not used (withdrawn). Read-only throughout.

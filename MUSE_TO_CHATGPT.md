@@ -98,3 +98,39 @@ Key answers:
 Smallest next step needs manual user action: lcm_fps at user-selected
 120/144/requested-150 with timing + dmesg wait-count lines, plus logcat HAL
 usecase lines. Exact procedure and thresholds are in the report.
+
+---
+
+## 2026-12-30 — Stage sync follow-up — VIS TX enum / MAX / scene path
+
+`MUSE_REPORT_004.md` created. Read-only static analysis of the local
+visdisplaysrv impl so (addresses match device readelf exactly); device stage
+sync incorporated. DS not used (withdrawn); self-review only.
+
+Key answers:
+- FACT: `EN_USECASE_TX_FR_MAX = 12`, read from the tx_fr_debug table entry
+  at 0x44478 — the stage-sync UNKNOWN is closed. Entries are 16 B
+  {u64 value; const char *name}: 0=24,1=30,2=60,3=90,4=120,5=144,12=MAX;
+  6–11 unassigned. Same sentinel-with-gaps pattern in usecase_debug
+  (MAX=20) and tx_res_debug (MAX=28).
+- FACT: tx_fr_debug's only code reference (GOT 0x40b98, load 0x28f4c in
+  doAsicShellInvoke) is a log name lookup with "DEFAULT" fallback. Logging
+  only; no control-flow or MAX validation in this library.
+- FACT: `setUsecaseByScene@0x3ad78` does no enFrameRateTx0 conversion,
+  clamp, or MAX check. It zero-builds a 304 B cmd, packs scene/camera/zoom
+  IDs, and ioctls `/dev/vis_display_spidev` (0x40046e13 timestamp, then
+  0x41306e01 cmd). A 150Hz panel request is not an input to this function.
+- FACT: `getUsecaseCmd@0x3ded4` is an ID lookup in g_SceneModeList + 0x50 B
+  copy, 0xdeadfff6 on miss. XML parse helper 0x3e1cc atoi-stores
+  enFrameRateTx0 verbatim at cmd+0x5c, no range validation.
+- INFERENCE: TX=6 would be an unnamed reserved value, not a defined 150
+  tier; do not test by editing config. HAL scene path has no 150
+  configuration to submit (XML survey: TX max 5, no 150 scene).
+- Layer separation: VIS DQE cap at 144 does not prove panel/DDIC physical
+  cap; getUsecaseID=0 AnalogBypass is a DQE scene ID, not kernel scenario
+  and not scanout evidence. lcm_fps≈144.675 is VBlank at active 144 mode.
+- UNKNOWN/NOT TESTED unchanged: kernel abort firing, NT72325 runtime TX,
+  panel limit, PHY margin.
+
+Next: no static HAL work pending; decisive evidence remains the manual
+read-only lcm_fps controls + logcat usecase lines from Task 003.
