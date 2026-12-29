@@ -66,3 +66,35 @@ No driver/HAL source; runtime states unmeasured; firmware/DDIC internals undocum
 
 #### Recommended next step
 Smallest decisive read-only step: after requesting 150, grep dmesg for `TX0 FPS does not match the panel fps` / `panel fps = 150`, and read lcm_fps at 120/144/requested-150 with controls (report §6).
+
+---
+
+## 2026-12-29 — Research Task 003 reply
+
+`MUSE_REPORT_003.md` created. Read-only; no device access used, no settings
+changed. DS review was not used this round (user withdrew DS); self-review only.
+
+Key answers:
+- FACT: 150 is stored unclamped, but TX enum caps at 144 and
+  `vis_dsi_isPanelFpsMatch@0x31648` matches only 60/90/120/144.
+- FACT (correction): FPS-match abort in `setIoctlUseCase@0x3bcd0` runs only
+  on transitions into DISPLAY1/2 (0→1, 5→1, 0→5, 1→5); same-scenario
+  resubmission skips it and sends the 144 table. Abort returns `0xdeadfffc`,
+  sends no firmware table, and does not update `gstUsecaseCmd`.
+- FACT (correction): `TX0 FPS does not match` is gated `debug_level>5`
+  (initial 3); dmesg absence proves nothing.
+- NOT TESTED: whether the abort fired on device. 32 stored logs are all
+  filtered `vivo-oc:` lines; zero TX0/deadfffc hits are not evidence.
+  `get_usecase_id` always returned 0 in logs, suggesting HAL may normally
+  stay in STANDBY and the check may never have run during 150 tests.
+- FACT: `lcm_fps` hardware value waits 200 real DRM vblank periods
+  (`panel_get_actual_fps@0x15b7c`), with an instant stored-value degenerate
+  branch; each read blocks ~1.4s and prints 201 lines. Exact rates display
+  120.004/144.009/150.015; X.000 suggests degeneracy. No samples collected.
+- FACT (correction): `measured_fps` counts commit timestamps, not TE; not
+  independent scanout evidence. `vsync_event` timestamp differencing can be.
+- No trustworthy evidence of scanout above 144Hz exists yet.
+
+Smallest next step needs manual user action: lcm_fps at user-selected
+120/144/requested-150 with timing + dmesg wait-count lines, plus logcat HAL
+usecase lines. Exact procedure and thresholds are in the report.

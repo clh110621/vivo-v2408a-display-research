@@ -27,3 +27,21 @@ Read-only investigation done; see `MUSE_REPORT_002.md` and `evidence-dvt1-dvt3.m
 - FACT: Real readback paths identified (SPI register read, enScenario bits, USECASE_INFO, lcm_fps); vis_get_fps/RD_TE are stored values.
 - INFERENCE: Lock is NT72325 table staleness and/or DDIC-internal timing; DSI/PHY/bandwidth unlikely, not excluded.
 - Next read-only step proposed: dmesg abort-log grep + lcm_fps 120/144/150 control readings.
+
+---
+
+## 2026-12-29 — Research Task 003
+
+- NT72325 submission path traced exactly: 150 stored unclamped, TX enum caps
+  at 144, match function accepts only 60/90/120/144.
+- Correction: FPS-match abort (`0xdeadfffc`, no table sent, selected state
+  not updated) runs only on transitions into DISPLAY1/2; same-scenario
+  resubmission skips the check and sends the 144 table. Either way IC stays
+  on 144 table; causality for ~144.9 not proven, DDIC not excluded.
+- Correction: TX0 mismatch log gated `debug_level>5` (initial 3), invisible
+  by default; stored filtered logs cannot confirm or deny runtime abort.
+- `lcm_fps` is a real 200-vblank measurement with a stored-value degenerate
+  branch and ~1.4s/201-printk side effects; no samples yet.
+- Correction: `measured_fps` is commit rate, not scanout evidence.
+- Open: HAL scenario sequence/ASICScene.xml, runtime flags, abort occurrence,
+  lcm_fps samples at 120/144/requested-150 (manual user step specified).
